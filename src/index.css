@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-white font-sans antialiased;
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-1;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface-4 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
+  }
+}
+
+@layer components {
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted transition-all duration-150 hover:bg-surface-3 hover:text-white;
+  }
+
+  .sidebar-link.active {
+    @apply bg-surface-3 text-white;
+  }
+
+  .sidebar-link.active .link-icon {
+    @apply text-accent;
+  }
+
+  .card {
+    @apply bg-surface-1 border border-border rounded-xl p-5;
+  }
+
+  .stat-card {
+    @apply bg-surface-1 border border-border rounded-xl p-5 flex flex-col gap-3;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-surface hover:bg-accent-light active:bg-accent-dark;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-muted border border-border hover:bg-surface-3 hover:text-white;
+  }
+
+  .btn-danger {
+    @apply btn bg-danger/10 text-danger border border-danger/20 hover:bg-danger/20;
+  }
+
+  .input {
+    @apply w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-muted focus:outline-none focus:border-accent transition-colors;
+  }
+
+  .label {
+    @apply block text-xs font-medium text-muted mb-1.5 uppercase tracking-wide;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium;
+  }
+
+  .table-wrapper {
+    @apply overflow-x-auto rounded-xl border border-border;
+  }
+
+  .data-table {
+    @apply w-full text-sm;
+  }
+
+  .data-table thead tr {
+    @apply border-b border-border;
+  }
+
+  .data-table th {
+    @apply text-left px-4 py-3 text-xs font-medium text-muted uppercase tracking-wide bg-surface-2 whitespace-nowrap;
+  }
+
+  .data-table td {
+    @apply px-4 py-3.5 border-b border-border/50 text-white/80;
+  }
+
+  .data-table tbody tr {
+    @apply hover:bg-surface-2/50 transition-colors;
+  }
+
+  .page-header {
+    @apply flex items-center justify-between mb-6;
+  }
+
+  .page-title {
+    @apply font-display text-2xl font-bold text-white;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, #e8a04b, #f0bb77);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
