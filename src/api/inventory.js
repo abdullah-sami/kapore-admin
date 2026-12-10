@@ -1,74 +1,97 @@
 import api from './axiosInstance.js'
 
+// Writes and admin lists live under /inventory/admin/...
+// The public /inventory/products/ and /categories/ views hide inactive items
+// and omit cost_price, so admin lists use the admin routes.
+
 // ─── Categories ──────────────────────────────────────────────────────────────
 
-// GET /api/v1/inventory/categories/
+// GET /api/v1/inventory/admin/categories/   (includes inactive)
 export const getCategories = () =>
-  api.get('/inventory/categories/')
+  api.get('/inventory/admin/categories/')
 
-// GET /api/v1/inventory/categories/:slug/
+// GET /api/v1/inventory/categories/:slug/   (public; active only)
 export const getCategoryBySlug = (slug) =>
   api.get(`/inventory/categories/${slug}/`)
 
-// POST /api/v1/inventory/categories/
+// POST /api/v1/inventory/admin/categories/
 export const createCategory = (payload) =>
   api.post('/inventory/admin/categories/', payload)
 
-// PATCH /api/v1/inventory/categories/:id/
+// PATCH /api/v1/inventory/admin/categories/:id/
 export const updateCategory = (id, payload) =>
   api.patch(`/inventory/admin/categories/${id}/`, payload)
 
-// DELETE /api/v1/inventory/categories/:id/
+// Backend has no DELETE for categories: soft-delete via is_active=false.
 export const deleteCategory = (id) =>
-  api.delete(`/inventory/admin/categories/${id}/`)
+  api.patch(`/inventory/admin/categories/${id}/`, { is_active: false })
+
 // ─── Products ────────────────────────────────────────────────────────────────
 
-// GET /api/v1/inventory/products/
-// params: { category, is_active, search, page, page_size, ordering }
+// GET /api/v1/inventory/admin/products/   (includes inactive, variants, cost_price)
+// params: { page, page_size }
+// TODO(backend): admin list currently ignores search / category / is_active / ordering.
 export const getProducts = (params = {}) =>
-  api.get('/inventory/products/', { params })
+  api.get('/inventory/admin/products/', { params })
 
 // GET /api/v1/inventory/products/:slug/
+// Public view: 404s for inactive products and has no cost_price.
+// TODO(backend): add an admin product detail GET (AdminProductDetailView is PATCH/DELETE only).
 export const getProductBySlug = (slug) =>
   api.get(`/inventory/products/${slug}/`)
 
-// POST /api/v1/inventory/products/
+// POST /api/v1/inventory/admin/products/
 export const createProduct = (payload) =>
-  api.post('/inventory/products/', payload)
+  api.post('/inventory/admin/products/', payload)
 
-// PATCH /api/v1/inventory/products/:id/
+// PATCH /api/v1/inventory/admin/products/:id/
 export const updateProduct = (id, payload) =>
-  api.patch(`/inventory/products/${id}/`, payload)
+  api.patch(`/inventory/admin/products/${id}/`, payload)
 
-// DELETE /api/v1/inventory/products/:id/
+// DELETE /api/v1/inventory/admin/products/:id/   (soft delete)
 export const deleteProduct = (id) =>
-  api.delete(`/inventory/products/${id}/`)
+  api.delete(`/inventory/admin/products/${id}/`)
+
+// ─── Product images (Cloudinary URL is sent to backend) ──────────────────────
+
+// POST /api/v1/inventory/admin/products/:productId/images/
+// body: { image_url, is_primary, sort_order }
+export const addProductImage = (productId, payload) =>
+  api.post(`/inventory/admin/products/${productId}/images/`, payload)
+
+// DELETE /api/v1/inventory/admin/products/:productId/images/:imageId/
+export const deleteProductImage = (productId, imageId) =>
+  api.delete(`/inventory/admin/products/${productId}/images/${imageId}/`)
 
 // ─── Variants ────────────────────────────────────────────────────────────────
 
-// GET /api/v1/inventory/products/:productId/variants/
-export const getProductVariants = (productId) =>
-  api.get(`/inventory/products/${productId}/variants/`)
-
-// POST /api/v1/inventory/products/:productId/variants/
+// POST /api/v1/inventory/admin/products/:productId/variants/
+// body: { sku, size, color, material, attributes, price, compare_price, cost_price, is_active }
 export const createVariant = (productId, payload) =>
-  api.post(`/inventory/products/${productId}/variants/`, payload)
+  api.post(`/inventory/admin/products/${productId}/variants/`, payload)
 
-// PATCH /api/v1/inventory/products/:productId/variants/:variantId/
-export const updateVariant = (productId, variantId, payload) =>
-  api.patch(`/inventory/products/${productId}/variants/${variantId}/`, payload)
+// PATCH /api/v1/inventory/admin/variants/:variantId/
+// productId kept in the signature for existing callers; the route does not use it.
+export const updateVariant = (_productId, variantId, payload) =>
+  api.patch(`/inventory/admin/variants/${variantId}/`, payload)
 
-// DELETE /api/v1/inventory/products/:productId/variants/:variantId/
-export const deleteVariant = (productId, variantId) =>
-  api.delete(`/inventory/products/${productId}/variants/${variantId}/`)
+// Backend has no DELETE for variants: soft-delete via is_active=false.
+export const deleteVariant = (_productId, variantId) =>
+  api.patch(`/inventory/admin/variants/${variantId}/`, { is_active: false })
+
+// TODO(backend): no variants list route. Variants come embedded in admin product objects.
+// GET /api/v1/inventory/admin/products/:productId/variants/
+export const getProductVariants = (productId) =>
+  api.get(`/inventory/admin/products/${productId}/variants/`)
 
 // ─── Stock ───────────────────────────────────────────────────────────────────
 
-// GET /api/v1/inventory/stock/
-// params: { low_stock, page }
-export const getStock = (params = {}) =>
-  api.get('/inventory/stock/', { params })
+// PATCH /api/v1/inventory/admin/variants/:variantId/stock/
+// body: { quantity?, low_stock_threshold? }   (ABSOLUTE quantity, not a delta)
+export const updateVariantStock = (variantId, payload) =>
+  api.patch(`/inventory/admin/variants/${variantId}/stock/`, payload)
 
-// PATCH /api/v1/inventory/stock/:variantId/adjust/
-export const adjustStock = (variantId, delta, reason) =>
-  api.patch(`/inventory/stock/${variantId}/adjust/`, { delta, reason })
+// TODO(backend): no stock list route (low-stock view). -> 404
+// GET /api/v1/inventory/admin/stock/
+export const getStock = (params = {}) =>
+  api.get('/inventory/admin/stock/', { params })

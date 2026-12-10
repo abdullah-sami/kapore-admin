@@ -12,6 +12,11 @@ export const logoutAdmin = () =>
 export const refreshAdminToken = (refresh) =>
   api.post('/admin/auth/refresh/', { refresh })
 
-// GET /api/v1/admin/auth/me/
+// GET /api/v1/admin/me/   (was /admin/auth/me/ -> 404)
 export const getAdminMe = () =>
-  api.get('/admin/auth/me/')
+  api.get('/admin/me/')
+
+// PATCH /api/v1/admin/me/
+// body: { full_name }  (staff cannot change their own role)
+export const updateAdminMe = (payload) =>
+  api.patch('/admin/me/', payload)

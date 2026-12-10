@@ -1,5 +1,10 @@
 import api from './axiosInstance.js'
 
+// TODO(backend): NONE of these exist yet (no /api/v1/admin/reports/ routes).
+// Every call below currently returns 404. Paths are the intended contract.
+// Financial statements (balance sheet, P&L, trial balance) already work and
+// live in accounting.js under /accounting/reports/.
+
 // GET /api/v1/admin/reports/sales/
 // params: { from, to, group_by: 'day'|'week'|'month' }
 export const getSalesReport = (params = {}) =>
